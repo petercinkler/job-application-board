@@ -1,0 +1,48 @@
+# Dependencies
+node_modules/
+/pom.xml
+/target/
+*.jar
+
+# Build results
+/dist/
+/build/
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Temporary files
+*.tmp
+*.temp
+
+# Docker
+docker-compose.override.yml
+
+# Testing
+coverage/
+
+# Database
+*.db
+*.sqlite
+
+PHASE1_COMPLETE.md
+PHASE1_STATUS.md
+PLAN.md
+PROJECT_SUMMARY.md
+

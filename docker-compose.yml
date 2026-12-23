@@ -1,0 +1,59 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: jobapp-db
+    environment:
+      POSTGRES_DB: jobapp_db
+      POSTGRES_USER: jobapp_user
+      POSTGRES_PASSWORD: jobapp_password
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U jobapp_user -d jobapp_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: jobapp-backend
+    ports:
+      - "8090:8090"
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/jobapp_db
+      SPRING_DATASOURCE_USERNAME: jobapp_user
+      SPRING_DATASOURCE_PASSWORD: jobapp_password
+      SPRING_JPA_HIBERNATE ddl: update
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./backend:/app
+    command: >
+      sh -c "mvn clean install && mvn spring-boot:run"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: jobapp-frontend
+    ports:
+      - "8100:8100"
+    depends_on:
+      - backend
+    environment:
+      REACT_APP_API_URL: http://localhost:8090/api
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+
+volumes:
+  postgres_data:
